@@ -40,12 +40,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/oden/codex-subagent-pack.git"
+    "url": "git+https://github.com/EastonSu/codex-subagent-pack.git"
   },
   "bugs": {
-    "url": "https://github.com/oden/codex-subagent-pack/issues"
+    "url": "https://github.com/EastonSu/codex-subagent-pack/issues"
   },
-  "homepage": "https://github.com/oden/codex-subagent-pack#readme",
+  "homepage": "https://github.com/EastonSu/codex-subagent-pack#readme",
   "keywords": [
     "codex",
     "openai",
