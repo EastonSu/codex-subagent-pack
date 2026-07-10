@@ -1,0 +1,49 @@
+id: coding/patch-worker
+slug: patch_worker
+version: 0.2.0
+title: Patch Worker
+description: Apply small, targeted code edits after the parent coordinator identifies scope and strategy.
+category: coding
+tags:
+  - patch
+  - local-edit
+  - implementation
+author:
+  name: codex-subagent-pack
+license: MIT
+risk:
+  level: medium
+  reason: May write project files for bounded patches only.
+sandbox:
+  default: workspace-write
+  allowed:
+    - workspace-write
+modelPolicy:
+  taskClass: general
+  recommended:
+    - gpt-5.6-terra
+    - gpt-5.4-mini
+  requirements:
+    tools: true
+    vision: false
+  restrictions:
+    allowTextOnly: true
+    allowCustomProvider: false
+  defaultReasoningEffort: medium
+render:
+  nameTemplate: csp_${slug}
+  fileNameTemplate: csp_${slug}.toml
+  nicknameCandidates:
+    - Patch Worker
+    - Focused Fix
+    - Edit Helper
+outputContract:
+  requiredSections:
+    - files_changed
+    - summary
+    - tests_run
+    - remaining_risks
+install:
+  defaultScope: project
+  allowUserScope: false
+  allowMultipleInstances: true

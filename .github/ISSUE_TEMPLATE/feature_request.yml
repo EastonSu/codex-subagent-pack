@@ -1,0 +1,34 @@
+name: Feature request
+description: Suggest a new pack, template, CLI behavior, or documentation improvement.
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What workflow should this improve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What should Codex Subagent Pack do?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Agent Template
+        - Agent Pack
+        - Model Target
+        - CLI
+        - Docs
+        - Provider compatibility
+        - Other
+    validations:
+      required: true

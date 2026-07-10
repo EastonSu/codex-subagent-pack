@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 2,
+  "name": "codex-subagent-pack built-in registry",
+  "templatesRoot": "agents",
+  "packsRoot": "packs",
+  "modelCatalog": "models/openai.yaml",
+  "templates": [
+    "codebase/explorer",
+    "logs/log-summarizer",
+    "coding/patch-worker",
+    "testing/test-writer",
+    "review/reviewer",
+    "review/test-strategist",
+    "review/migration-reviewer"
+  ],
+  "packs": [
+    "standard",
+    "fast-coding",
+    "testing",
+    "review",
+    "spark-fast",
+    "compatibility-gpt-5.4",
+    "openai-mixed",
+    "full"
+  ]
+}

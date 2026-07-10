@@ -1,0 +1,20 @@
+id: review
+version: 0.2.0
+title: Review Subagent Pack
+description: Read-only helpers for deep review, test strategy, and migration risk analysis.
+agents:
+  - id: codebase/explorer
+    model: gpt-5.6-terra
+    reasoningEffort: medium
+  - id: review/reviewer
+    model: gpt-5.6-sol
+    reasoningEffort: high
+  - id: review/test-strategist
+    model: gpt-5.6-sol
+    reasoningEffort: high
+  - id: review/migration-reviewer
+    model: gpt-5.6-sol
+    reasoningEffort: xhigh
+routingHints:
+  - Use for deeper read-only review before the parent coordinator finalizes.
+warnings: []

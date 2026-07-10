@@ -1,0 +1,18 @@
+id: testing
+version: 0.2.0
+title: Testing Subagent Pack
+description: Layered helpers for focused tests, regression coverage, and test strategy.
+agents:
+  - id: codebase/explorer
+    model: gpt-5.6-luna
+    reasoningEffort: low
+  - id: testing/test-writer
+    model: gpt-5.6-terra
+    reasoningEffort: medium
+  - id: review/test-strategist
+    model: gpt-5.6-sol
+    reasoningEffort: high
+routingHints:
+  - Use test writer only for specified behavior.
+  - Use test strategist before broad or complex verification.
+warnings: []

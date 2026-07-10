@@ -1,0 +1,1 @@
+请按 AGENTS.md 的 Codex Subagent Pack routing policy 工作。显式 spawn csp_codebase_explorer 检查 README.md、AGENTS.md 和 registry 目录。主线程等待 subagent 返回后，只总结 relevant_files、key_symbols、execution_path、uncertainty 和 recommended_next_action，由当前 Codex parent coordinator 做最终判断。

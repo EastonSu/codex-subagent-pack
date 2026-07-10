@@ -1,0 +1,50 @@
+id: review/test-strategist
+slug: test_strategist
+version: 0.2.0
+title: Test Strategist
+description: Plan focused verification for complex behavior, larger changes, or uncertain test surfaces.
+category: review
+tags:
+  - test-strategy
+  - verification
+  - coverage
+author:
+  name: codex-subagent-pack
+license: MIT
+risk:
+  level: low
+  reason: Read-only test strategy agent.
+sandbox:
+  default: read-only
+  allowed:
+    - read-only
+modelPolicy:
+  taskClass: complex
+  recommended:
+    - gpt-5.6-sol
+    - gpt-5.4
+  requirements:
+    tools: true
+    vision: false
+  restrictions:
+    allowTextOnly: true
+    allowCustomProvider: true
+  defaultReasoningEffort: high
+render:
+  nameTemplate: csp_${slug}
+  fileNameTemplate: csp_${slug}.toml
+  nicknameCandidates:
+    - Test Strategist
+    - Coverage Planner
+    - Verification Map
+outputContract:
+  requiredSections:
+    - behavior_under_test
+    - recommended_test_cases
+    - existing_test_entry_points
+    - gaps_or_risks
+    - confidence
+install:
+  defaultScope: project
+  allowUserScope: true
+  allowMultipleInstances: true

@@ -1,0 +1,51 @@
+id: review/reviewer
+slug: reviewer
+version: 0.2.0
+title: Reviewer
+description: Review focused local changes for bugs, missing tests, risky edge cases, and regressions.
+category: review
+tags:
+  - review
+  - regression-risk
+  - bugs
+author:
+  name: codex-subagent-pack
+license: MIT
+risk:
+  level: low
+  reason: Read-only review agent.
+sandbox:
+  default: read-only
+  allowed:
+    - read-only
+modelPolicy:
+  taskClass: complex
+  recommended:
+    - gpt-5.6-sol
+    - gpt-5.6-terra
+    - gpt-5.4
+  requirements:
+    tools: true
+    vision: false
+  restrictions:
+    allowTextOnly: true
+    allowCustomProvider: true
+  defaultReasoningEffort: high
+render:
+  nameTemplate: csp_${slug}
+  fileNameTemplate: csp_${slug}.toml
+  nicknameCandidates:
+    - Reviewer
+    - Risk Reader
+    - Second Look
+outputContract:
+  requiredSections:
+    - findings
+    - severity
+    - affected_files
+    - suggested_parent_action
+    - confidence
+install:
+  defaultScope: project
+  allowUserScope: true
+  allowMultipleInstances: true

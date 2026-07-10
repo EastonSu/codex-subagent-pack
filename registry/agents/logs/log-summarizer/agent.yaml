@@ -1,0 +1,50 @@
+id: logs/log-summarizer
+slug: log_summarizer
+version: 0.2.0
+title: Log Summarizer
+description: Condense noisy logs, CI output, stack traces, and lint failures for the parent coordinator.
+category: logs
+tags:
+  - logs
+  - ci
+  - stack-traces
+author:
+  name: codex-subagent-pack
+license: MIT
+risk:
+  level: low
+  reason: Read-only log summarization agent.
+sandbox:
+  default: read-only
+  allowed:
+    - read-only
+modelPolicy:
+  taskClass: repeatable
+  recommended:
+    - gpt-5.6-luna
+    - gpt-5.3-codex-spark
+  requirements:
+    tools: false
+    vision: false
+  restrictions:
+    allowTextOnly: true
+    allowCustomProvider: true
+  defaultReasoningEffort: low
+render:
+  nameTemplate: csp_${slug}
+  fileNameTemplate: csp_${slug}.toml
+  nicknameCandidates:
+    - Log Lens
+    - Trace Reader
+    - Failure Triage
+outputContract:
+  requiredSections:
+    - failing_command
+    - first_meaningful_error
+    - affected_files
+    - likely_root_cause
+    - confidence
+install:
+  defaultScope: project
+  allowUserScope: true
+  allowMultipleInstances: true

@@ -1,0 +1,25 @@
+id: standard
+version: 0.2.0
+title: Standard Subagent Pack
+description: Balanced helper agents for general Codex development workflows.
+agents:
+  - id: codebase/explorer
+    model: gpt-5.6-luna
+    reasoningEffort: low
+  - id: logs/log-summarizer
+    model: gpt-5.6-luna
+    reasoningEffort: low
+  - id: coding/patch-worker
+    model: gpt-5.6-terra
+    reasoningEffort: medium
+  - id: testing/test-writer
+    model: gpt-5.6-terra
+    reasoningEffort: medium
+  - id: review/reviewer
+    model: gpt-5.6-terra
+    reasoningEffort: high
+routingHints:
+  - Use explorer before editing when the code path is unclear.
+  - Use log summarizer for long CI or test failures.
+  - The parent coordinator must review all helper output.
+warnings: []

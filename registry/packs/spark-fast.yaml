@@ -1,0 +1,21 @@
+id: spark-fast
+version: 0.1.0
+title: Spark Fast Subagent Pack
+description: Near-instant text-only coding helpers using GPT-5.3-Codex-Spark.
+requirements:
+  notes:
+    - Requires eligible GPT-5.3-Codex-Spark access.
+    - Text-only; do not use for visual tasks.
+agents:
+  - id: codebase/explorer
+    model: gpt-5.3-codex-spark
+    reasoningEffort: medium
+  - id: logs/log-summarizer
+    model: gpt-5.3-codex-spark
+    reasoningEffort: low
+  - id: coding/patch-worker
+    model: gpt-5.3-codex-spark
+    reasoningEffort: medium
+routingHints:
+  - Use only for clear text-only tasks when eligible access is available.
+warnings: []

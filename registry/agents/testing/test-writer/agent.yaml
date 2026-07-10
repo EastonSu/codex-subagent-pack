@@ -1,0 +1,49 @@
+id: testing/test-writer
+slug: test_writer
+version: 0.2.0
+title: Test Writer
+description: Write focused unit or regression tests for a specified function, component, or bug fix.
+category: testing
+tags:
+  - tests
+  - regression
+  - coverage
+author:
+  name: codex-subagent-pack
+license: MIT
+risk:
+  level: medium
+  reason: May write test files, but should not edit production code unless explicitly requested.
+sandbox:
+  default: workspace-write
+  allowed:
+    - workspace-write
+modelPolicy:
+  taskClass: general
+  recommended:
+    - gpt-5.6-terra
+    - gpt-5.4-mini
+  requirements:
+    tools: true
+    vision: false
+  restrictions:
+    allowTextOnly: true
+    allowCustomProvider: false
+  defaultReasoningEffort: medium
+render:
+  nameTemplate: csp_${slug}
+  fileNameTemplate: csp_${slug}.toml
+  nicknameCandidates:
+    - Test Writer
+    - Regression Guard
+    - Case Builder
+outputContract:
+  requiredSections:
+    - tests_added
+    - behavior_covered
+    - command_to_run
+    - gaps_or_risks
+install:
+  defaultScope: project
+  allowUserScope: false
+  allowMultipleInstances: true

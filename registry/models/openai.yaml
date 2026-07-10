@@ -1,0 +1,112 @@
+schemaVersion: 1
+defaultModel: gpt-5.6-terra
+
+models:
+  - id: gpt-5.6-sol
+    displayName: GPT-5.6 Sol
+    provider: openai
+    family: gpt-5.6
+    tier: sol
+    lifecycle: recommended
+    defaultReasoningEffort: high
+    recommendedRoles:
+      - complex-agent
+      - architecture-review
+      - security-review
+      - migration-review
+      - test-strategy
+      - complex-debugging
+    notes:
+      - Best suited to complex, ambiguous, high-value work.
+      - Availability depends on the user's Codex account or workspace.
+
+  - id: gpt-5.6-terra
+    displayName: GPT-5.6 Terra
+    provider: openai
+    family: gpt-5.6
+    tier: terra
+    lifecycle: recommended
+    defaultReasoningEffort: medium
+    recommendedRoles:
+      - general-helper
+      - patch-worker
+      - test-writer
+      - reviewer
+      - implementation
+      - codebase-explorer
+    notes:
+      - Balanced model for everyday work.
+      - Recommended general-purpose subagent model.
+
+  - id: gpt-5.6-luna
+    displayName: GPT-5.6 Luna
+    provider: openai
+    family: gpt-5.6
+    tier: luna
+    lifecycle: recommended
+    defaultReasoningEffort: low
+    recommendedRoles:
+      - explorer
+      - log-summarizer
+      - extraction
+      - classification
+      - transformation
+      - structured-summary
+      - repetitive-task
+    notes:
+      - Fast and affordable model for clear and repeatable tasks.
+
+  - id: gpt-5.3-codex-spark
+    displayName: GPT-5.3 Codex Spark
+    provider: openai
+    family: gpt-5.3-codex
+    tier: spark
+    lifecycle: specialized-preview
+    defaultReasoningEffort: medium
+    recommendedRoles:
+      - realtime-patch
+      - quick-ui-edit
+      - fast-log-triage
+      - low-latency-iteration
+    capabilities:
+      textOnly: true
+    access:
+      note: Requires eligible GPT-5.3-Codex-Spark access.
+    notes:
+      - Specialized near-instant coding model.
+      - Do not use for templates that require image or visual understanding.
+
+  - id: gpt-5.5
+    displayName: GPT-5.5
+    provider: openai
+    family: gpt-5.5
+    tier: standard
+    lifecycle: compatibility
+    defaultReasoningEffort: high
+
+  - id: gpt-5.4
+    displayName: GPT-5.4
+    provider: openai
+    family: gpt-5.4
+    tier: standard
+    lifecycle: compatibility
+    defaultReasoningEffort: high
+
+  - id: gpt-5.4-mini
+    displayName: GPT-5.4 Mini
+    provider: openai
+    family: gpt-5.4
+    tier: mini
+    lifecycle: compatibility
+    defaultReasoningEffort: medium
+
+  - id: custom-provider
+    displayName: Custom Provider
+    provider: custom
+    family: custom
+    tier: custom
+    lifecycle: advanced
+    defaultReasoningEffort: medium
+    restrictions:
+      readOnlyOnly: true
+

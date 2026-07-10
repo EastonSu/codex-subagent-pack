@@ -1,0 +1,7 @@
+src/
+tests/
+docs/
+.github/
+vitest.config.ts
+tsconfig.json
+*.tsbuildinfo

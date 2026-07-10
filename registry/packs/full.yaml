@@ -1,0 +1,29 @@
+id: full
+version: 0.2.0
+title: Full Subagent Pack
+description: Installs every mature built-in template once with role-appropriate GPT-5.6 routing.
+agents:
+  - id: codebase/explorer
+    model: gpt-5.6-luna
+    reasoningEffort: low
+  - id: logs/log-summarizer
+    model: gpt-5.6-luna
+    reasoningEffort: low
+  - id: coding/patch-worker
+    model: gpt-5.6-terra
+    reasoningEffort: medium
+  - id: testing/test-writer
+    model: gpt-5.6-terra
+    reasoningEffort: medium
+  - id: review/reviewer
+    model: gpt-5.6-sol
+    reasoningEffort: high
+  - id: review/test-strategist
+    model: gpt-5.6-sol
+    reasoningEffort: high
+  - id: review/migration-reviewer
+    model: gpt-5.6-sol
+    reasoningEffort: xhigh
+routingHints:
+  - Use exact role-specific model and reasoning settings.
+warnings: []

@@ -1,0 +1,10 @@
+id: backend
+version: 0.1.0
+title: Backend Helper Pack
+description: Planned backend helper pack. Backend-specific templates are not exposed yet.
+status: planned
+exposed: false
+agents: []
+routingHints: []
+warnings:
+  - backend pack is planned and not exposed in v0.1.0.

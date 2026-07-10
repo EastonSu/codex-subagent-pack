@@ -1,0 +1,10 @@
+id: frontend
+version: 0.1.0
+title: Frontend Helper Pack
+description: Planned frontend helper pack. Frontend-specific templates are not exposed yet.
+status: planned
+exposed: false
+agents: []
+routingHints: []
+warnings:
+  - frontend pack is planned and not exposed in v0.1.0.

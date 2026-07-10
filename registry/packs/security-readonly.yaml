@@ -1,0 +1,10 @@
+id: security-readonly
+version: 0.1.0
+title: Security Read-only Helper Pack
+description: Planned read-only security review pack. Security templates are not exposed yet.
+status: planned
+exposed: false
+agents: []
+routingHints: []
+warnings:
+  - security-readonly pack is planned and not exposed in v0.1.0.

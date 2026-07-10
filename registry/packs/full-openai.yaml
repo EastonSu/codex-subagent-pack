@@ -1,0 +1,10 @@
+id: full-openai
+version: 0.1.0
+title: Full OpenAI Helper Pack
+description: Deprecated alias metadata for the full pack. Use pack id full.
+status: planned
+exposed: false
+agents: []
+routingHints: []
+warnings:
+  - full-openai is a compatibility alias; use full.

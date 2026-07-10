@@ -1,0 +1,17 @@
+id: fast-coding
+version: 0.2.0
+title: Fast Coding Subagent Pack
+description: Low-effort Luna and Terra helpers for fast everyday coding loops.
+agents:
+  - id: codebase/explorer
+    model: gpt-5.6-luna
+    reasoningEffort: low
+  - id: logs/log-summarizer
+    model: gpt-5.6-luna
+    reasoningEffort: low
+  - id: coding/patch-worker
+    model: gpt-5.6-terra
+    reasoningEffort: low
+routingHints:
+  - Use for small local edits and quick log triage.
+warnings: []

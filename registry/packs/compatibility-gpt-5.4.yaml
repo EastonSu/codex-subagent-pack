@@ -1,0 +1,23 @@
+id: compatibility-gpt-5.4
+version: 0.1.0
+title: GPT-5.4 Compatibility Pack
+description: Compatibility routing for users without GPT-5.6 access or who prefer GPT-5.4 models.
+agents:
+  - id: codebase/explorer
+    model: gpt-5.4-mini
+    reasoningEffort: medium
+  - id: logs/log-summarizer
+    model: gpt-5.4-mini
+    reasoningEffort: low
+  - id: coding/patch-worker
+    model: gpt-5.4-mini
+    reasoningEffort: medium
+  - id: testing/test-writer
+    model: gpt-5.4-mini
+    reasoningEffort: medium
+  - id: review/reviewer
+    model: gpt-5.4
+    reasoningEffort: high
+routingHints:
+  - Use when GPT-5.6 models are unavailable or compatibility is preferred.
+warnings: []

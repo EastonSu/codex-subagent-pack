@@ -1,0 +1,32 @@
+name: Provider compatibility
+description: Report custom-provider compatibility results.
+title: "[Provider]: "
+labels:
+  - provider
+body:
+  - type: input
+    id: provider
+    attributes:
+      label: Provider
+      placeholder: OpenRouter, LiteLLM, Vercel AI Gateway, generic
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model
+      placeholder: openai/gpt-latest
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Result
+      description: What worked or failed? Do not include API keys or tokens.
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Redacted config
+      description: Paste only non-secret provider settings such as provider id, base URL, env var name, and wire API.

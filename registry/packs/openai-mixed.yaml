@@ -1,0 +1,23 @@
+id: openai-mixed
+version: 0.2.0
+title: OpenAI Mixed Subagent Pack
+description: Compatibility pack id using the same role-specific routing as standard.
+agents:
+  - id: codebase/explorer
+    model: gpt-5.6-luna
+    reasoningEffort: low
+  - id: logs/log-summarizer
+    model: gpt-5.6-luna
+    reasoningEffort: low
+  - id: coding/patch-worker
+    model: gpt-5.6-terra
+    reasoningEffort: medium
+  - id: testing/test-writer
+    model: gpt-5.6-terra
+    reasoningEffort: medium
+  - id: review/reviewer
+    model: gpt-5.6-terra
+    reasoningEffort: high
+routingHints:
+  - Prefer the standard pack id for new installations.
+warnings: []

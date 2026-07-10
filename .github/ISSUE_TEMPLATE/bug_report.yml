@@ -1,0 +1,40 @@
+name: Bug report
+description: Report a reproducible Codex Subagent Pack bug.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction
+      description: Commands and minimal project state needed to reproduce.
+      placeholder: |
+        npx codex-subagent-pack init --pack standard --model gpt-5.4-mini
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Node version, package version, OS, and Codex surface.
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Safety note
+      description: Do not paste API keys, tokens, private repo content, or secrets.
