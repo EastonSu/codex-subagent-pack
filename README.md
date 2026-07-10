@@ -93,6 +93,50 @@ Generate more test prompts for the currently installed agents with:
 npx codex-subagent-pack test-prompts --all
 ```
 
+### Verifying Subagent Delegation
+
+If the pack was installed while a Codex task was already open, start a new Codex task after installation and launch it from the same project root. First, verify the installation and generate test prompts that match the current Manifest:
+
+```bash
+npx codex-subagent-pack doctor
+npx codex-subagent-pack test-prompts --all
+```
+
+`test-prompts --all` generates prompts only for agents actually installed in the current project. To verify the basic delegation path, send this complete prompt to Codex:
+
+```text
+Strictly follow the Codex Subagent Pack routing policy in the current project's AGENTS.md and perform a Subagent delegation test.
+
+Requirements:
+1. The parent thread must not perform the codebase exploration itself.
+2. Explicitly spawn csp_codebase_explorer.
+3. Ask that Subagent to inspect the current project's directory structure, main source entry points, and test entry points in read-only mode.
+4. The parent must wait for the Subagent to return, then summarize:
+   - relevant_files
+   - key_symbols
+   - execution_path
+   - uncertainty
+   - recommended_next_action
+5. Finally, report the name of the Agent that was actually started.
+6. If a Subagent cannot actually be spawned, output SUBAGENT_DISPATCH_FAILED explicitly. Do not simulate or claim that delegation occurred.
+```
+
+Success is determined by the execution or tool-call trace, not merely by a final response claiming that a Subagent was used. The trace must contain a distinct Agent call named `csp_codebase_explorer`, and the parent must wait for its result before summarizing. The exact presentation varies by Codex surface; a textual claim without a separate Agent call is a failed test.
+
+After explicit delegation succeeds, send the following prompt to test whether the parent proactively selects a helper according to the routing policy:
+
+```text
+Analyze the current codebase's main entry points, module boundaries, and test structure, strictly following the routing policy in AGENTS.md. Proactively delegate any clearly bounded, read-only exploration subtask to an installed Helper Agent. In the final response, state which Agent was actually delegated to and how the parent used its result.
+```
+
+Automatic routing depends on how the parent interprets the task boundary, so use the explicit `spawn` test first as the baseline for installation and delegation capability. If that explicit test fails, check the following in order:
+
+1. A new Codex task was started after installation.
+2. Codex was launched from the project root where the pack was installed.
+3. `.codex/agents/csp_codebase_explorer.toml` exists.
+4. `npx codex-subagent-pack doctor` reports no failed checks.
+5. The current Codex account can access the model configured for that Agent.
+
 ## How It Works
 
 1. The parent Codex interprets the goal and retains responsibility for architecture, security, and final approval.
@@ -231,7 +275,7 @@ npx codex-subagent-pack test-prompts --model gpt-5.3-codex-spark
 npx codex-subagent-pack test-prompts --all
 ```
 
-Test prompts are generated from currently installed project Agents, so they do not tell Codex to spawn names that are absent. `doctor` compares Manifest model/effort values with Agent TOML, but cannot verify account model access offline.
+Test prompts are generated from currently installed project Agents, so they do not tell Codex to spawn names that are absent. `doctor` compares Manifest model/effort values with Agent TOML, but cannot verify account model access offline. See [Verifying Subagent Delegation](#verifying-subagent-delegation) for the complete procedure and success criteria.
 
 ## Advanced: Custom Providers
 

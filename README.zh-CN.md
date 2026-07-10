@@ -93,6 +93,50 @@ Standard Pack 的默认路由：
 npx codex-subagent-pack test-prompts --all
 ```
 
+### 验证 Subagent 是否实际分发
+
+如果 Pack 是在已经打开的 Codex 任务中安装的，建议安装后新建一个 Codex 任务，并确保从同一个项目根目录启动。先在终端检查安装并生成与当前 Manifest 匹配的测试 Prompt：
+
+```bash
+npx codex-subagent-pack doctor
+npx codex-subagent-pack test-prompts --all
+```
+
+`test-prompts --all` 只会为当前项目实际安装的 Agent 生成 Prompt。要验证最基础的分发链路，可以把下面这段完整 Prompt 发送给 Codex：
+
+```text
+请严格按照当前项目 AGENTS.md 中的 Codex Subagent Pack routing policy 执行一次 Subagent 委派测试。
+
+要求：
+1. 主线程不要直接完成代码库探索。
+2. 必须显式 spawn csp_codebase_explorer。
+3. 让该 Subagent 只读检查当前项目的目录结构、主要源码入口和测试入口。
+4. 主线程等待 Subagent 返回后，再汇总：
+   - relevant_files
+   - key_symbols
+   - execution_path
+   - uncertainty
+   - recommended_next_action
+5. 最后报告实际启动的 Agent 名称。
+6. 如果无法真正 spawn Subagent，请明确输出 SUBAGENT_DISPATCH_FAILED，不要模拟或声称已经分发。
+```
+
+判断是否成功的关键不是最终回复声称“调用了 Subagent”，而是 Codex 的执行过程或工具调用记录中确实出现独立的 Agent 调用，名称为 `csp_codebase_explorer`，并且 Parent 等待它返回后再汇总。不同 Codex 界面的展示方式可能不同；如果只有文字声明而没有独立调用记录，则测试失败。
+
+显式分发成功后，可以继续发送下面的 Prompt，测试 Parent 是否会根据路由策略主动选择 Helper Agent：
+
+```text
+请分析当前代码库的主要入口、模块边界和测试结构，并严格遵循 AGENTS.md 中的 routing policy。对于适合只读探索的边界清晰子任务，请主动委派给已安装的 Helper Agent。最终说明实际委派给了哪个 Agent，以及 Parent 如何使用了它的结果。
+```
+
+自动路由会受到 Parent 对任务边界的判断影响，因此应先以显式 `spawn` 测试作为安装和分发能力的基线。如果显式测试失败，请依次确认：
+
+1. 安装后已经新建 Codex 任务。
+2. Codex 从安装 Pack 的项目根目录启动。
+3. `.codex/agents/csp_codebase_explorer.toml` 存在。
+4. `npx codex-subagent-pack doctor` 没有失败项。
+5. 当前 Codex 账号可以使用该 Agent 配置的模型。
+
 ## 工作方式
 
 1. Parent Codex 理解目标，并保留架构、安全和最终审批责任。
@@ -229,7 +273,7 @@ npx codex-subagent-pack test-prompts --model gpt-5.3-codex-spark
 npx codex-subagent-pack test-prompts --all
 ```
 
-测试 Prompt 只根据当前已安装的项目 Agent 生成，不会要求 Codex spawn 不存在的名字。`doctor` 会比较 Manifest 与 Agent TOML 的 model/effort，但离线无法验证账号模型权限。
+测试 Prompt 只根据当前已安装的项目 Agent 生成，不会要求 Codex spawn 不存在的名字。`doctor` 会比较 Manifest 与 Agent TOML 的 model/effort，但离线无法验证账号模型权限。完整操作和判定标准请参阅[验证 Subagent 是否实际分发](#验证-subagent-是否实际分发)。
 
 ## 高级：Custom Provider
 
