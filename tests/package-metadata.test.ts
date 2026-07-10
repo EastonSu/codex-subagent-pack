@@ -50,7 +50,7 @@ describe("package metadata", () => {
     expect(pkg.name).toBe("codex-subagent-pack");
     expect(pkg.name).not.toBe("codex-subagent-kit");
     expect(pkg.name).not.toBe("codex-agent-pack");
-    expect(pkg.version).toBe("0.1.0");
+    expect(pkg.version).toBe("0.1.1");
     expect(pkg.description).toBe(
       "Registry and installer for Codex custom subagents powered by GPT-5.6 Sol, Terra, Luna, GPT-5.3-Codex-Spark, compatibility models, or custom providers."
     );
@@ -140,7 +140,7 @@ describe("package metadata", () => {
         readFile(".github/pull_request_template.md", "utf8")
       ]);
 
-    expect(changelog).toContain("0.1.0");
+    expect(changelog).toContain("0.1.1");
     expect(contributing).toContain("templates validate");
     expect(security).toContain("never stores API keys");
     for (const command of ["npm ci", "npm run lint", "npm test", "npm run build"]) {

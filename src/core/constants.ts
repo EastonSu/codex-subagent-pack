@@ -1,6 +1,6 @@
 export const KIT_NAME = "codex-subagent-pack";
 export const CLI_NAME = "codex-subagent-pack";
-export const VERSION = "0.1.0";
+export const VERSION = "0.1.1";
 
 export const AGENTS_START = "<!-- codex-subagent-pack:start -->";
 export const AGENTS_END = "<!-- codex-subagent-pack:end -->";

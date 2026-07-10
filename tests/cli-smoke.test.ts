@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,6 +10,33 @@ const tsxBin = path.join(repoRoot, "node_modules", ".bin", process.platform === 
 const cliPath = path.join(repoRoot, "src", "cli.ts");
 
 describe("CLI smoke", () => {
+  it("uses the Git root by default and supports an explicit nested root", () => {
+    const gitRoot = makeProjectDir("csp-cli-root-");
+    execFileSync("git", ["init", "--quiet"], { cwd: gitRoot });
+    const cwd = path.join(gitRoot, "examples", "nested");
+    mkdirSync(cwd, { recursive: true });
+
+    const cancelled = spawnSync(tsxBin, [cliPath, "init"], {
+      cwd,
+      encoding: "utf8",
+      input: "n\n"
+    });
+    expect(cancelled.status).toBe(0);
+    expect(`${cancelled.stdout}${cancelled.stderr}`).toContain("Init cancelled");
+    expect(existsSync(path.join(gitRoot, ".codex-subagent-pack.json"))).toBe(false);
+
+    const output = execCli(cwd, ["init", "--yes"]);
+    expect(output).toContain(`Current directory: ${realpathSync(cwd)}`);
+    expect(output).toContain(`Target project root: ${realpathSync(gitRoot)}`);
+    expect(existsSync(path.join(gitRoot, ".codex-subagent-pack.json"))).toBe(true);
+    expect(existsSync(path.join(cwd, ".codex-subagent-pack.json"))).toBe(false);
+
+    execCli(cwd, ["remove", "--yes"]);
+    execCli(cwd, ["init", "--root", "."]);
+    expect(existsSync(path.join(cwd, ".codex-subagent-pack.json"))).toBe(true);
+    expect(execCli(cwd, ["doctor"])).toContain(`Found project root: ${realpathSync(cwd)}`);
+  });
+
   it("installs the standard per-agent route, diagnoses it, and removes it", () => {
     const cwd = makeProjectDir("csp-cli-");
     execCli(cwd, ["init", "--yes"]);

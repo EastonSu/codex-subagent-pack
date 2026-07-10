@@ -1,5 +1,7 @@
+import { realpathSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
+import prompts from "prompts";
 import { MANIFEST_PATH, PROJECT_CONFIG_PATH, SKILL_PATH, VERSION } from "../core/constants.js";
 import { readTextIfExists, writeManagedFile, writeTextIfChanged } from "../core/fs-safe.js";
 import {
@@ -20,6 +22,7 @@ import { consoleLogger, formatOperation, type Logger, success, warn } from "../u
 
 export interface InitOptions {
   cwd?: string;
+  root?: string;
   pack?: string;
   model?: string;
   modelMap?: string[];
@@ -34,9 +37,31 @@ export interface InitOptions {
 
 export async function runInit(options: InitOptions = {}): Promise<void> {
   const logger = options.logger ?? consoleLogger;
-  const root = findProjectRoot(options.cwd);
+  const cwd = realpathSync(path.resolve(options.cwd ?? process.cwd()));
+  const root = findProjectRoot(cwd, options.root);
   const dryRun = options.dryRun === true;
   const packId = options.pack ?? "standard";
+
+  logger.log(`Codex Subagent Pack v${VERSION}`);
+  if (root === cwd) {
+    logger.log(`Project root: ${root}`);
+  } else {
+    logger.log(`Current directory: ${cwd}`);
+    logger.log(`Target project root: ${root}`);
+    if (!dryRun && options.yes !== true) {
+      const answer = await prompts({
+        type: "confirm",
+        name: "confirmed",
+        message: "Initialize Codex Subagent Pack in the target project root?",
+        initial: false
+      });
+      if (answer.confirmed !== true) {
+        logger.log(warn("Init cancelled."));
+        return;
+      }
+    }
+  }
+
   const [catalog, templates, pack] = await Promise.all([
     loadBuiltinModelCatalog(),
     loadBuiltinAgentTemplates(),
@@ -61,8 +86,6 @@ export async function runInit(options: InitOptions = {}): Promise<void> {
   const withSkill = options.withSkill ?? true;
   const previousManifest = await readManifest(root);
 
-  logger.log(`Codex Subagent Pack v${VERSION}`);
-  logger.log(`Project root: ${root}`);
   logger.log(`Pack: ${pack.id}`);
   logger.log(`Model routing: ${options.model ?? "per-agent pack defaults"}`);
   for (const warning of plan.warnings) {

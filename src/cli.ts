@@ -42,6 +42,7 @@ export function createProgram(): Command {
   program
     .command("init [pack]")
     .description("Install a project-level subagent pack and routing policy.")
+    .option("--root <path>", "target project root; relative paths resolve from the current directory")
     .option("--pack <pack>", "agent pack id")
     .option("--model <model>", "override the model for every agent in the pack")
     .option("--model-map <agent=model>", "override one agent model", collectRepeated, [])
@@ -56,12 +57,14 @@ export function createProgram(): Command {
         packArgument: string | undefined,
         options: RoutingOptions & {
           pack?: string;
+          root?: string;
           skill: boolean;
           dryRun?: boolean;
           yes?: boolean;
         }
       ) => {
         await runInit({
+          root: options.root,
           pack: options.pack ?? packArgument,
           model: options.model,
           modelMap: options.modelMap,

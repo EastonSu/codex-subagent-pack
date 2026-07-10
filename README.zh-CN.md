@@ -8,20 +8,62 @@ Codex Subagent Pack 是一套面向 Codex 的多 Agent 工作流配置包与安�
 
 工具会安装 `.codex/agents/*.toml`、生成 `AGENTS.md` 路由策略，并在 `.codex-subagent-pack.json` 中记录实际使用的模型、reasoning effort、Pack 和托管文件状态。它只配置 Codex 项目文件，不修改 Codex runtime，也不会自动改变 Parent Codex 模型。
 
+## 安装
+
+需要 Node.js 20+，并已安装且可以正常运行 Codex CLI。请在要配置的项目根目录执行命令。
+
+首次体验可以直接使用 `npx`，无需预先安装：
+
+```bash
+npx codex-subagent-pack@latest init
+```
+
+如果希望在项目中固定工具版本，建议安装为开发依赖：
+
+```bash
+npm install --save-dev codex-subagent-pack
+npx codex-subagent-pack init
+```
+
+也可以选择全局安装：
+
+```bash
+npm install --global codex-subagent-pack
+codex-subagent-pack init
+```
+
+除全局安装示例外，本文统一使用 `npx codex-subagent-pack`。它会优先调用当前项目安装的版本；没有本地版本时，npm 会临时获取 package。
+
 ## 快速开始
 
 ```bash
-npx codex-subagent-pack init
-codex -m gpt-5.6-sol
+# 在项目根目录初始化 Standard Pack
+npx codex-subagent-pack init --pack standard
+
+# 检查生成的配置和 Agent 文件
+npx codex-subagent-pack doctor
+
+# 使用当前默认 Parent 模型启动 Codex
+codex
 ```
 
-默认命令等价于：
+`standard` 是默认 Pack，因此第一条命令也可以简写为：
 
 ```bash
-npx codex-subagent-pack init --pack standard
+npx codex-subagent-pack init
 ```
 
-Codex Subagent Pack 不会自动修改 Parent Codex 模型。当前激活的 Codex 模型始终是 parent coordinator。
+### 项目根目录选择
+
+`init` 按以下顺序确定目标目录：显式传入的 `--root`、当前 Git worktree 边界内最近的已有 `.codex-subagent-pack.json`、Git worktree 根目录，最后是在 Git 仓库外使用当前目录。它不会再向上寻找父目录中的 `package.json`。
+
+如果检测到的目标目录与当前目录不同，`init` 会同时显示两个路径并要求确认。只有确认目标无误时才应使用 `--yes` 跳过确认。若要明确安装到当前目录（包括 Git worktree 内的嵌套目录），请运行：
+
+```bash
+npx codex-subagent-pack init --root .
+```
+
+如果希望显式选择 Parent 模型，可以运行 `codex -m gpt-5.6-sol`。这只是启动 Codex 的示例；Pack 不要求 Parent 必须使用 Sol，也不会自动修改 Parent 模型。当前激活的 Codex 模型始终是 parent coordinator。
 
 Standard Pack 的默认路由：
 
@@ -32,6 +74,24 @@ Standard Pack 的默认路由：
 | Patch worker | `gpt-5.6-terra` | medium |
 | Test writer | `gpt-5.6-terra` | medium |
 | Reviewer | `gpt-5.6-terra` | high |
+
+## 在 Codex 中使用
+
+完成 `init` 后，像平常一样在项目根目录启动 Codex 并描述目标即可。生成的 `AGENTS.md` 会告诉 Parent 当前安装了哪些 Helper Agent，以及各自的职责、模型、effort 和 sandbox；当主动委派可用时，Parent 可以根据路由策略选择匹配的 Agent。
+
+也可以在任务中显式指定 Agent，例如：
+
+```text
+请先让 csp_codebase_explorer 定位认证流程涉及的文件和调用路径，再由 Parent 汇总结论。
+
+请让 csp_reviewer 只读审查当前改动，重点检查回归风险和缺失测试，最终由 Parent 决定如何处理。
+```
+
+运行下面的命令可以查看针对当前已安装 Agent 生成的更多测试 Prompt：
+
+```bash
+npx codex-subagent-pack test-prompts --all
+```
 
 ## 工作方式
 
@@ -54,9 +114,9 @@ Standard Pack 的默认路由：
 ## 模型目录
 
 ```bash
-codex-subagent-pack models list
-codex-subagent-pack models info gpt-5.6-sol
-codex-subagent-pack models recommend codebase/explorer
+npx codex-subagent-pack models list
+npx codex-subagent-pack models info gpt-5.6-sol
+npx codex-subagent-pack models recommend codebase/explorer
 ```
 
 Catalog 中的模型 ID：
@@ -84,9 +144,9 @@ npx codex-subagent-pack init --pack full
 `testing` 使用 Luna、Terra、Sol 分层；`review` 使用 Terra 探索、Sol 评审；`fast-coding` 默认使用 Luna 和 Terra，不依赖 Spark；`spark-fast` 是显式的 text-only Spark 路径；`compatibility-gpt-5.4` 使用 GPT-5.4 Mini / GPT-5.4；`full` 对每个成熟 Template 只安装一个默认实例。
 
 ```bash
-codex-subagent-pack packs list
-codex-subagent-pack packs info standard
-codex-subagent-pack packs info review
+npx codex-subagent-pack packs list
+npx codex-subagent-pack packs info standard
+npx codex-subagent-pack packs info review
 ```
 
 ## 模型与 Effort 覆盖
@@ -94,7 +154,7 @@ codex-subagent-pack packs info review
 覆盖整个 Pack：
 
 ```bash
-codex-subagent-pack init \
+npx codex-subagent-pack init \
   --pack standard \
   --model gpt-5.6-terra \
   --reasoning-effort medium
@@ -103,7 +163,7 @@ codex-subagent-pack init \
 逐 Agent 覆盖：
 
 ```bash
-codex-subagent-pack init \
+npx codex-subagent-pack init \
   --pack standard \
   --model-map review/reviewer=gpt-5.6-sol \
   --effort-map review/reviewer=high
@@ -128,11 +188,11 @@ Max 和 Ultra 是 reasoning mode，不是模型 ID。内置 Pack 不默认使用
 Agent Template 只描述职责、风险、sandbox、能力要求、推荐模型、reasoning 策略和输出协议。完整模型元数据只存在于 Model Catalog。
 
 ```bash
-codex-subagent-pack agents list
-codex-subagent-pack agents info codebase/explorer
-codex-subagent-pack agents add review/reviewer --model gpt-5.6-sol --reasoning-effort high
-codex-subagent-pack templates validate registry/agents/codebase/explorer
-codex-subagent-pack templates render registry/agents/codebase/explorer --model gpt-5.6-luna
+npx codex-subagent-pack agents list
+npx codex-subagent-pack agents info codebase/explorer
+npx codex-subagent-pack agents add review/reviewer --model gpt-5.6-sol --reasoning-effort high
+npx codex-subagent-pack templates validate registry/agents/codebase/explorer
+npx codex-subagent-pack templates render registry/agents/codebase/explorer --model gpt-5.6-luna
 ```
 
 生成的 Agent name 使用稳定 `csp_` 前缀，例如 `csp_codebase_explorer`、`csp_patch_worker`、`csp_reviewer`。
@@ -162,11 +222,11 @@ Installed Agent 表格来自 Manifest，包含 Role、Model、Effort、Sandbox�
 ## 测试与诊断
 
 ```bash
-codex-subagent-pack doctor
-codex-subagent-pack test-prompts --model gpt-5.6-luna
-codex-subagent-pack test-prompts --model gpt-5.6-sol
-codex-subagent-pack test-prompts --model gpt-5.3-codex-spark
-codex-subagent-pack test-prompts --all
+npx codex-subagent-pack doctor
+npx codex-subagent-pack test-prompts --model gpt-5.6-luna
+npx codex-subagent-pack test-prompts --model gpt-5.6-sol
+npx codex-subagent-pack test-prompts --model gpt-5.3-codex-spark
+npx codex-subagent-pack test-prompts --all
 ```
 
 测试 Prompt 只根据当前已安装的项目 Agent 生成，不会要求 Codex spawn 不存在的名字。`doctor` 会比较 Manifest 与 Agent TOML 的 model/effort，但离线无法验证账号模型权限。
@@ -174,9 +234,9 @@ codex-subagent-pack test-prompts --all
 ## 高级：Custom Provider
 
 ```bash
-codex-subagent-pack provider add openrouter
-codex-subagent-pack doctor --include-user
-codex-subagent-pack test-prompts --model custom-provider
+npx codex-subagent-pack provider add openrouter
+npx codex-subagent-pack doctor --include-user
+npx codex-subagent-pack test-prompts --model custom-provider
 ```
 
 安全边界：
@@ -191,7 +251,7 @@ codex-subagent-pack test-prompts --model custom-provider
 
 `custom-provider` 是 Catalog 中的逻辑 target。实际 TOML 中的 model 和 model_provider 来自用户级 provider 配置。
 
-## 安装文件
+## `init` 生成的文件
 
 项目级：
 
@@ -212,6 +272,12 @@ AGENTS.md
 ```
 
 Codex Subagent Pack 没有 `postinstall`，也不会把社区 Template 当作代码执行。
+
+移除项目级托管文件和路由区块：
+
+```bash
+npx codex-subagent-pack remove
+```
 
 ## 开发
 

@@ -8,20 +8,62 @@ Its goal is not simply to add more agents. It routes bounded work to suitable he
 
 The tool installs `.codex/agents/*.toml`, generates an `AGENTS.md` routing policy, and records the resolved models, reasoning efforts, packs, and managed-file state in `.codex-subagent-pack.json`. It configures Codex project files; it does not modify the Codex runtime or automatically change the parent model.
 
+## Installation
+
+Node.js 20+ and a working Codex CLI installation are required. Run the commands from the root of the project you want to configure.
+
+For a first run, use `npx` without installing the package in advance:
+
+```bash
+npx codex-subagent-pack@latest init
+```
+
+To pin the tool version in a project, install it as a development dependency:
+
+```bash
+npm install --save-dev codex-subagent-pack
+npx codex-subagent-pack init
+```
+
+You may also install it globally:
+
+```bash
+npm install --global codex-subagent-pack
+codex-subagent-pack init
+```
+
+Except for the global-install example, this README consistently uses `npx codex-subagent-pack`. It prefers the project-local version when present; otherwise npm fetches the package temporarily.
+
 ## Quick Start
 
 ```bash
-npx codex-subagent-pack init
-codex -m gpt-5.6-sol
+# Initialize the standard pack from the project root
+npx codex-subagent-pack init --pack standard
+
+# Check the generated configuration and agent files
+npx codex-subagent-pack doctor
+
+# Start Codex with the current default parent model
+codex
 ```
 
-`init` defaults to the `standard` pack:
+`standard` is the default pack, so the first command can also be shortened to:
 
 ```bash
-npx codex-subagent-pack init --pack standard
+npx codex-subagent-pack init
 ```
 
-Codex Subagent Pack does not change the parent Codex model automatically. The active Codex model remains the parent coordinator.
+### Project Root Selection
+
+`init` resolves its target in this order: an explicit `--root`, the nearest existing `.codex-subagent-pack.json` within the current Git worktree, the Git worktree root, then the current directory when outside Git. It never walks to a parent `package.json`.
+
+When the detected target differs from the current directory, `init` prints both paths and asks for confirmation. Use `--yes` only when that target is intentional. To install in the exact current directory, including a nested directory inside a Git worktree, run:
+
+```bash
+npx codex-subagent-pack init --root .
+```
+
+To select the parent model explicitly, run `codex -m gpt-5.6-sol`. This is only an example of starting Codex: the pack does not require Sol for the parent and never changes the parent model automatically. The active Codex model remains the parent coordinator.
 
 The standard route is:
 
@@ -32,6 +74,24 @@ The standard route is:
 | Patch worker | `gpt-5.6-terra` | medium |
 | Test writer | `gpt-5.6-terra` | medium |
 | Reviewer | `gpt-5.6-terra` | high |
+
+## Using It in Codex
+
+After `init`, start Codex from the project root and describe the goal as usual. The generated `AGENTS.md` tells the parent which helper agents are installed and records their roles, models, efforts, and sandboxes. When proactive delegation is available, the parent can select a matching agent according to the routing policy.
+
+You can also name an agent explicitly in the task, for example:
+
+```text
+First ask csp_codebase_explorer to locate the files and call paths involved in authentication, then have the parent summarize the result.
+
+Ask csp_reviewer to perform a read-only review of the current changes, focusing on regression risks and missing tests. The parent should make the final decision.
+```
+
+Generate more test prompts for the currently installed agents with:
+
+```bash
+npx codex-subagent-pack test-prompts --all
+```
 
 ## How It Works
 
@@ -54,9 +114,9 @@ Models and reasoning efforts resolve through per-agent CLI overrides, global CLI
 ## Model Catalog
 
 ```bash
-codex-subagent-pack models list
-codex-subagent-pack models info gpt-5.6-sol
-codex-subagent-pack models recommend codebase/explorer
+npx codex-subagent-pack models list
+npx codex-subagent-pack models info gpt-5.6-sol
+npx codex-subagent-pack models recommend codebase/explorer
 ```
 
 Catalog model IDs are:
@@ -86,9 +146,9 @@ npx codex-subagent-pack init --pack full
 Inspect packs without installing:
 
 ```bash
-codex-subagent-pack packs list
-codex-subagent-pack packs info standard
-codex-subagent-pack packs info review
+npx codex-subagent-pack packs list
+npx codex-subagent-pack packs info standard
+npx codex-subagent-pack packs info review
 ```
 
 ## Model And Effort Overrides
@@ -96,7 +156,7 @@ codex-subagent-pack packs info review
 Override every agent in a pack:
 
 ```bash
-codex-subagent-pack init \
+npx codex-subagent-pack init \
   --pack standard \
   --model gpt-5.6-terra \
   --reasoning-effort medium
@@ -105,7 +165,7 @@ codex-subagent-pack init \
 Override individual agents:
 
 ```bash
-codex-subagent-pack init \
+npx codex-subagent-pack init \
   --pack standard \
   --model-map review/reviewer=gpt-5.6-sol \
   --effort-map review/reviewer=high
@@ -130,11 +190,11 @@ Max and Ultra are reasoning modes, not model IDs. Built-in packs never select th
 An Agent Template defines role, risk, sandbox, capability requirements, recommended models, reasoning policy, and output contract. Full model metadata lives only in the Model Catalog.
 
 ```bash
-codex-subagent-pack agents list
-codex-subagent-pack agents info codebase/explorer
-codex-subagent-pack agents add review/reviewer --model gpt-5.6-sol --reasoning-effort high
-codex-subagent-pack templates validate registry/agents/codebase/explorer
-codex-subagent-pack templates render registry/agents/codebase/explorer --model gpt-5.6-luna
+npx codex-subagent-pack agents list
+npx codex-subagent-pack agents info codebase/explorer
+npx codex-subagent-pack agents add review/reviewer --model gpt-5.6-sol --reasoning-effort high
+npx codex-subagent-pack templates validate registry/agents/codebase/explorer
+npx codex-subagent-pack templates render registry/agents/codebase/explorer --model gpt-5.6-luna
 ```
 
 Generated names use the stable `csp_` prefix, such as `csp_codebase_explorer`, `csp_patch_worker`, and `csp_reviewer`.
@@ -164,11 +224,11 @@ Its installed-Agent table is generated from the Manifest and includes role, mode
 ## Test And Diagnose
 
 ```bash
-codex-subagent-pack doctor
-codex-subagent-pack test-prompts --model gpt-5.6-luna
-codex-subagent-pack test-prompts --model gpt-5.6-sol
-codex-subagent-pack test-prompts --model gpt-5.3-codex-spark
-codex-subagent-pack test-prompts --all
+npx codex-subagent-pack doctor
+npx codex-subagent-pack test-prompts --model gpt-5.6-luna
+npx codex-subagent-pack test-prompts --model gpt-5.6-sol
+npx codex-subagent-pack test-prompts --model gpt-5.3-codex-spark
+npx codex-subagent-pack test-prompts --all
 ```
 
 Test prompts are generated from currently installed project Agents, so they do not tell Codex to spawn names that are absent. `doctor` compares Manifest model/effort values with Agent TOML, but cannot verify account model access offline.
@@ -176,9 +236,9 @@ Test prompts are generated from currently installed project Agents, so they do n
 ## Advanced: Custom Providers
 
 ```bash
-codex-subagent-pack provider add openrouter
-codex-subagent-pack doctor --include-user
-codex-subagent-pack test-prompts --model custom-provider
+npx codex-subagent-pack provider add openrouter
+npx codex-subagent-pack doctor --include-user
+npx codex-subagent-pack test-prompts --model custom-provider
 ```
 
 Provider safety boundary:
@@ -193,7 +253,7 @@ Provider safety boundary:
 
 `custom-provider` is a logical Catalog target. The renderer uses the user-configured provider ID and provider model for the actual TOML.
 
-## Installed Files
+## Files Created by `init`
 
 Project-level:
 
@@ -214,6 +274,12 @@ Optional user-level provider setup:
 ```
 
 Codex Subagent Pack has no `postinstall` script and does not execute community templates as code.
+
+Remove project-level managed files and routing blocks with:
+
+```bash
+npx codex-subagent-pack remove
+```
 
 ## Development
 

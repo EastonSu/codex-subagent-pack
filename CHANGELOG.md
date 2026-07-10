@@ -1,6 +1,22 @@
 # Changelog
 
-## 0.1.0 - Unreleased
+## 0.1.1 - 2026-07-10
+
+### Added
+
+- Added `init --root <path>` for explicitly selecting the project configuration directory.
+
+### Fixed
+
+- Prevented `init` from walking to an unrelated ancestor `package.json` and writing project-level files outside the intended project.
+- Made project-root resolution prefer an existing installation within the current Git worktree, then the Git root, and finally the current directory outside Git.
+- Added confirmation when the detected project root differs from the current directory.
+
+### Changed
+
+- Expanded the English and Chinese installation, usage, and generated-file documentation.
+
+## 0.1.0 - 2026-07-10
 
 ### Added
 
